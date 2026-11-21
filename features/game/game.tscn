@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://contd4hnlsbuv" path="res://features/game/game.gd" id="1_1j583"]
 [ext_resource type="PackedScene" uid="uid://dbcagk71jqnip" path="res://features/map/tilelayer.tscn" id="2_sy8jn"]
 [ext_resource type="Script" uid="uid://c8ae27ovhgmla" path="res://features/main/camera.gd" id="3_sy8jn"]
+[ext_resource type="Script" uid="uid://cqfc48pquqbgv" path="res://features/input/player_controller.gd" id="4_03bmb"]
 
 [node name="Game" type="Node2D" unique_id=951009686]
 script = ExtResource("1_1j583")
@@ -15,3 +16,8 @@ unique_name_in_owner = true
 [node name="Camera2D" type="Camera2D" parent="." unique_id=458404671]
 unique_name_in_owner = true
 script = ExtResource("3_sy8jn")
+
+[node name="PlayerController" type="Node" parent="." unique_id=1659042498]
+unique_name_in_owner = true
+script = ExtResource("4_03bmb")
+metadata/_custom_type_script = "uid://cqfc48pquqbgv"

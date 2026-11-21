@@ -10,6 +10,8 @@ const HALF_TILE_SIZE_VECTOR: Vector2 = Vector2(HALF_TILE_SIZE, HALF_TILE_SIZE)
 @export var is_player: bool
 @export var move_interval := 0.15
 
+var actions_left: int = 2
+
 var move_cd := 0.0
 var _raycast: RayCast2D
 
@@ -17,6 +19,9 @@ var _raycast: RayCast2D
 
 
 func try_move(direction: Vector2i) -> bool:
+	if (actions_left <= 0):
+		return false
+
 	var result := _do_raycast(direction, 1)
 	if result.colliding:
 		print("Unable to move in direction ", direction)
@@ -25,7 +30,16 @@ func try_move(direction: Vector2i) -> bool:
 	var newpos: Vector2 = position + direction * float(TILE_SIZE)
 
 	set_position(snap_pos(newpos))
+	actions_left -= 1
 	return true
+
+
+func has_actions() -> bool:
+	return actions_left > 0
+
+
+func reset_actions() -> void:
+	actions_left = 2
 
 
 func set_grid_pos(p: Vector2i) -> void:
@@ -74,12 +88,6 @@ func _do_raycast(direction: Vector2i, length: int) -> RayCastResult:
 	return result
 
 
-func _process(delta: float) -> void:
-	move_cd -= delta
-	if move_cd <= 0.0 && move():
-		move_cd = move_interval
-
-
 func _get_level() -> LevelGenerator:
 	return get_tree().get_first_node_in_group("level") as LevelGenerator
 
@@ -87,7 +95,7 @@ func _get_level() -> LevelGenerator:
 func move() -> bool:
 	if (!is_player):
 		return _ai_move()
-	return _player_move()
+	return false
 
 
 func _get_player() -> Actor:
@@ -116,19 +124,4 @@ func _ai_move() -> bool:
 	if dir != Vector2i.ZERO:
 		return try_move(dir)
 
-	return false
-
-
-func _player_move() -> bool:
-	var dir: Vector2i = Vector2i.ZERO
-	if (Input.is_action_pressed("ui_up")):
-		dir = Vector2i.UP
-	if (Input.is_action_pressed("ui_down")):
-		dir = Vector2i.DOWN
-	if (Input.is_action_pressed("ui_left")):
-		dir = Vector2i.LEFT
-	if (Input.is_action_pressed("ui_right")):
-		dir = Vector2i.RIGHT
-	if dir != Vector2i.ZERO:
-		return try_move(dir)
 	return false
