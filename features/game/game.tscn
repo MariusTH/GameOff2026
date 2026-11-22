@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dbcagk71jqnip" path="res://features/map/tilelayer.tscn" id="2_sy8jn"]
 [ext_resource type="Script" uid="uid://c8ae27ovhgmla" path="res://features/main/camera.gd" id="3_sy8jn"]
 [ext_resource type="Script" uid="uid://cqfc48pquqbgv" path="res://features/input/player_controller.gd" id="4_03bmb"]
+[ext_resource type="Script" uid="uid://jf6wlvgymrrd" path="res://features/input/enemy_controller.gd" id="5_tripy"]
 
 [node name="Game" type="Node2D" unique_id=951009686]
 script = ExtResource("1_1j583")
@@ -21,3 +22,8 @@ script = ExtResource("3_sy8jn")
 unique_name_in_owner = true
 script = ExtResource("4_03bmb")
 metadata/_custom_type_script = "uid://cqfc48pquqbgv"
+
+[node name="EnemyController" type="Node" parent="." unique_id=835189031 node_paths=PackedStringArray("level")]
+script = ExtResource("5_tripy")
+level = NodePath("../Tilelayer")
+metadata/_custom_type_script = "uid://jf6wlvgymrrd"

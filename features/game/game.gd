@@ -9,6 +9,7 @@ const ACTOR = preload("uid://dsnrnk7yb71ik")
 @onready var actor_layer: Node2D = %ActorLayer
 @onready var camera_2d: Camera2D = %Camera2D
 @onready var player_controller: PlayerController = %PlayerController
+@onready var enemy_controller: EnemyController = $EnemyController
 
 var _current_player: Actor
 
@@ -23,7 +24,7 @@ func _ready() -> void:
 	_spawn_enemies()
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _cooldown:
 		_cooldown_time_left -= delta
 		_cooldown = _cooldown_time_left > 0
@@ -43,10 +44,7 @@ func _process(delta: float) -> void:
 			if enemy is Actor:
 				if enemy.is_player:
 					continue
-				if !enemy.move():
-					# make sure enemies don't get stuck, always reduce actions,
-					# even if they don't take action.
-					enemy.actions_left -= 1
+				enemy_controller.update_enemy(enemy, _current_player)
 				if enemy.has_actions():
 					enemies_has_moves_left = true
 
