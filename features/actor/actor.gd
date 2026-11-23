@@ -10,10 +10,12 @@ const HALF_TILE_SIZE_VECTOR: Vector2 = Vector2(HALF_TILE_SIZE, HALF_TILE_SIZE)
 @export var is_player: bool
 @export var move_interval := 0.15
 
-var actions_left: int = 2
+@export var actions_left: int = 2
+@export var max_health: int = 3
 
 var move_cd := 0.0
 var _raycast: RayCast2D
+var _health: int
 
 @onready var area_2d: Area2D = $Area2D
 
@@ -33,6 +35,25 @@ func try_move(direction: Vector2i) -> bool:
 	actions_left -= 1
 	return true
 
+func take_damage(dmg: int):
+	_health -= dmg
+	if _health <= 0:
+		if is_player:
+			# Damns you lost
+			print("LOST!!!")
+		else:
+			queue_free()
+	
+func try_attack(dir: Vector2i, length: int = 1) -> bool:
+	if !has_actions():
+		return false
+	# We are currently only attack one direction
+	var result := _do_raycast(	dir, length)
+	if result.actor == null:
+		return false
+	result.actor.take_damage(1)
+	actions_left = 0
+	return true
 
 func has_actions() -> bool:
 	return actions_left > 0
@@ -54,7 +75,7 @@ func snap_pos(newpos: Vector2) -> Vector2:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	snap_pos(position)
-
+	_health = max_health
 	_raycast = RayCast2D.new()
 	_raycast.set_collision_mask_value(1, true)
 	_raycast.hit_from_inside = false

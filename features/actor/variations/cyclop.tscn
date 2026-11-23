@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dt5r637nm0636"]
+
+[ext_resource type="PackedScene" uid="uid://dsnrnk7yb71ik" path="res://features/actor/actor.tscn" id="1_3n25l"]
+[ext_resource type="Script" uid="uid://0df7qkgbhbnf" path="res://features/actor/variations/cyclop.gd" id="2_7vuje"]
+
+[node name="Actor" unique_id=563928789 instance=ExtResource("1_3n25l")]
+script = ExtResource("2_7vuje")
+
+[node name="Sprite2D" parent="." index="0" unique_id=1911116989]
+frame = 109
