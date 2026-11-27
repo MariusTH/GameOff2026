@@ -11,8 +11,8 @@ const ACTOR = preload("uid://dsnrnk7yb71ik")
 @onready var camera_2d: Camera2D = %Camera2D
 @onready var player_controller: PlayerController = %PlayerController
 @onready var enemy_controller: EnemyController = $EnemyController
-@onready var shift_button: Button = $CanvasLayer/HBoxContainer/Shift
-@onready var attack_button: Button = $CanvasLayer/HBoxContainer/Attack
+@onready var ability_bar: AbilityBar = $CanvasLayer/HBoxContainer
+@onready var highlighter: TileHighligther = $TileHighlighter
 
 var _current_player: Actor
 
@@ -21,11 +21,13 @@ var _cooldown_time_left: float = 0
 
 var _player_turn: bool = true
 
+var _shift := Shift.new()
+
+var _valid_cells: Array[Vector2i] = []
 
 func _ready() -> void:
 	_spawn_player()
 	_spawn_enemies()
-
 
 func _physics_process(delta: float) -> void:
 	if _cooldown:
@@ -73,10 +75,7 @@ func _start_enemy_turn() -> void:
 
 func _spawn_player() -> void:
 	var player := _spawn_actor(ACTOR, tilelayer.player_start)
-	player.is_player = true
-	_current_player = player
-	camera_2d.target = player
-
+	_possess(player)
 
 func _spawn_enemies() -> void:
 	for i in tilelayer.rooms.size():
@@ -95,3 +94,81 @@ func _spawn_actor(scene: PackedScene, p: Vector2i) -> Actor:
 func _start_cooldown() -> void:
 	_cooldown_time_left = cooldown_time
 	_cooldown = true
+
+func _possess(actor: Actor) -> void:
+	if _current_player:
+		_current_player.ability_used.disconnect(_on_ability_used)
+		_current_player.ability_selected.disconnect(_on_ability_selected)
+		_current_player.is_player = false
+		_current_player.ability_in_use = null
+	_current_player = actor
+	actor.is_player = true
+	actor.ability_used.connect(_on_ability_used)
+	actor.ability_selected.connect(_on_ability_selected)
+	camera_2d.target = actor
+	print("Adding abilities : actor stuff and shift")
+	ability_bar.bind(actor, [_shift])
+
+func _on_ability_selected(ability: Ability) -> void:
+	_valid_cells = _cells_for(ability, _current_player)
+	highlighter.show_cells(_valid_cells)
+	
+func _on_ability_used(ability: Ability, target) -> void:
+	if ability is Shift and target is Actor:
+		_possess(target)
+		target.actions_left = 0
+	_start_cooldown()
+	
+	_start_enemy_turn()
+	
+const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+func _cells_for(ability: Ability, user: Actor) -> Array[Vector2i]:
+	var origin = Vector2i(user.position / Actor.TILE_SIZE)
+	if ability.target_type == Ability.TargetType.SELF:
+		return [origin]
+	var cells: Array[Vector2i] = []
+	for d in DIRS:
+		for r in range(1, ability.range + 1):
+			var c = origin + d*r
+			if !_is_floor(c):
+				break
+			cells.append(c)
+	return cells
+
+func _is_floor(c: Vector2i) -> bool:
+	return tilelayer.astar.is_in_boundsv(c) and !tilelayer.astar.is_point_solid(c)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed):
+		return
+	if !_player_turn or _cooldown or !_current_player:
+		return
+	var a := _current_player.ability_in_use
+	if !a:
+		return
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		_clear_targetting()
+		return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var click_cell = Vector2i((get_global_mouse_position() / Actor.TILE_SIZE).floor())
+	if click_cell not in _valid_cells:
+		return
+	var target = _actor_at(click_cell)
+	_current_player.selected_target(target)
+
+func _actor_at(c: Vector2i) -> Actor:
+	for child in actor_layer.get_children():
+		print("Cell : ", c)
+		print("Actor cell : ",Vector2i(child.position / Actor.TILE_SIZE))
+		if child is Actor and Vector2i(child.position / Actor.TILE_SIZE) == c:
+			print("Clicked ", child)
+			return child
+	return null
+
+func _clear_targetting() -> void:
+	if _current_player:
+		_current_player.ability_in_use = null
+	_valid_cells.clear()
+	highlighter.clear()
+	

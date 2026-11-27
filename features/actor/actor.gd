@@ -13,6 +13,13 @@ const HALF_TILE_SIZE_VECTOR: Vector2 = Vector2(HALF_TILE_SIZE, HALF_TILE_SIZE)
 @export var actions_left: int = 2
 @export var max_health: int = 3
 
+@export var abilities: Array[Ability] = []
+
+signal ability_selected(ability: Ability)
+signal ability_used(ability: Ability, target)
+
+var ability_in_use: Ability = null
+
 var move_cd := 0.0
 var _raycast: RayCast2D
 var _health: int
@@ -107,3 +114,23 @@ func _do_raycast(direction: Vector2i, length: int) -> RayCastResult:
 				push_error("Unknown collision expected actor")
 
 	return result
+
+func selected_ability(ability: Ability) -> void:
+	if not ability.can_use(self):
+		return
+	ability_in_use = ability
+	ability_selected.emit(ability)
+
+func selected_target(target) -> void:
+	if ability_in_use == null:
+		return
+	if ability_in_use.self_use() and target == self:
+		var ability := ability_in_use
+		ability_in_use = null
+		ability.use(self, target)
+		ability_used.emit(ability, target)
+	elif not ability_in_use.self_use() and target != self:
+		var ability := ability_in_use
+		ability_in_use = null
+		ability.use(self, target)
+		ability_used.emit(ability, target)

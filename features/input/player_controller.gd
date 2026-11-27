@@ -7,6 +7,8 @@ var moving: bool
 
 
 func update_player(actor: Actor) -> bool:
+	if actor.ability_in_use:
+		return false
 	_poll_player_input()
 
 	if moving:

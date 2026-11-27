@@ -6,7 +6,9 @@
 [ext_resource type="Script" uid="uid://c8ae27ovhgmla" path="res://features/main/camera.gd" id="3_sy8jn"]
 [ext_resource type="PackedScene" uid="uid://dt5r637nm0636" path="res://features/actor/variations/cyclop.tscn" id="3_wvfi7"]
 [ext_resource type="Script" uid="uid://cqfc48pquqbgv" path="res://features/input/player_controller.gd" id="4_03bmb"]
+[ext_resource type="Script" uid="uid://kw5boliem2kb" path="res://features/game/tile_highlighter.gd" id="5_e2i7u"]
 [ext_resource type="Script" uid="uid://jf6wlvgymrrd" path="res://features/input/enemy_controller.gd" id="5_tripy"]
+[ext_resource type="Script" uid="uid://bc6n8k10kaicb" path="res://features/ui/ability_bar.gd" id="8_wvfi7"]
 
 [node name="Game" type="Node2D" unique_id=951009686]
 script = ExtResource("1_1j583")
@@ -16,6 +18,9 @@ enemy_scenes = Array[PackedScene]([ExtResource("2_80j2x"), ExtResource("3_wvfi7"
 
 [node name="ActorLayer" type="Node2D" parent="." unique_id=745664682]
 unique_name_in_owner = true
+
+[node name="TileHighlighter" type="Node2D" parent="." unique_id=572440941]
+script = ExtResource("5_e2i7u")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=458404671]
 unique_name_in_owner = true
@@ -33,23 +38,15 @@ metadata/_custom_type_script = "uid://jf6wlvgymrrd"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1896375853]
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=1087558397]
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=1212086543]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -40.0
-offset_right = 20.0
 grow_horizontal = 2
 grow_vertical = 0
-
-[node name="Shift" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=541298534]
-layout_mode = 2
-text = "Shift
-"
-
-[node name="Attack" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=984194666]
-layout_mode = 2
-text = "Attack"
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("8_wvfi7")
