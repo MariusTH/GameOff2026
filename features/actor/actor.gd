@@ -36,7 +36,7 @@ signal died(actor: Actor)
 
 
 func try_move(direction: Vector2i) -> bool:
-	if (actions_left <= 0):
+	if !has_actions():
 		return false
 
 	var result := _do_raycast(direction, 1)

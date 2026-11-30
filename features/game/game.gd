@@ -61,7 +61,7 @@ func _physics_process(delta: float) -> void:
 		var enemies_has_moves_left := false
 		for enemy in enemies:
 			if enemy is Actor:
-				if enemy.is_player:
+				if enemy.is_player || !enemy.is_alive:
 					continue
 				enemy_controller.update_enemy(enemy, _current_player)
 				if enemy.has_actions():
@@ -188,15 +188,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click_cell = Vector2i((get_global_mouse_position() / Actor.TILE_SIZE).floor())
 	if click_cell not in _valid_cells:
 		return
-	var target = _actor_at(click_cell)
-	_current_player.selected_target(target)
-
-
-func _actor_at(c: Vector2i) -> Actor:
-	for child in actor_layer.get_children():
-		if child is Actor and Vector2i(child.position / Actor.TILE_SIZE) == c:
-			return child
-	return null
+	var target = actor_grid.get_actor_at(click_cell)
+	if target:
+		_current_player.selected_target(target)
 
 
 func _clear_targetting() -> void:
