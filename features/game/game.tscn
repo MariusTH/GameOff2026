@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://kw5boliem2kb" path="res://features/game/tile_highlighter.gd" id="5_e2i7u"]
 [ext_resource type="Script" uid="uid://jf6wlvgymrrd" path="res://features/input/enemy_controller.gd" id="5_tripy"]
 [ext_resource type="Script" uid="uid://bc6n8k10kaicb" path="res://features/ui/ability_bar.gd" id="8_wvfi7"]
+[ext_resource type="PackedScene" uid="uid://blcs11ji5y58e" path="res://features/main/death_screen.tscn" id="10_ebakr"]
 
 [node name="Game" type="Node2D" unique_id=951009686]
 script = ExtResource("1_1j583")
@@ -50,3 +51,5 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("8_wvfi7")
+
+[node name="DeathScreen" parent="." unique_id=2015024570 instance=ExtResource("10_ebakr")]

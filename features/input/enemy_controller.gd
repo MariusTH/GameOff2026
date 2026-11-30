@@ -10,7 +10,19 @@ func update_enemy(enemy: Actor, player: Actor) -> void:
 
 	if !enemy.has_actions():
 		return
+	
+	try_attack(enemy)
+	move(enemy, player)
 
+func try_attack(enemy: Actor) -> void:
+	var viable := enemy.ai_get_viable_ability_and_target()
+	if viable.size() == 0:
+		return
+	var action: ViableAbility = viable.pick_random()
+	action.ability.use(enemy, action.target)
+	enemy.actions_left = 0
+	
+func move(enemy: Actor, player: Actor) -> void:
 	var path: Array[Vector2] = level.generate_path_between(
 		enemy.global_position,
 		player.global_position,

@@ -25,7 +25,10 @@ var _raycast: RayCast2D
 var _health: int
 
 @onready var area_2d: Area2D = $Area2D
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var health_container: HeartContainer = $HBoxContainer
 
+signal died(actor: Actor)
 
 func try_move(direction: Vector2i) -> bool:
 	if (actions_left <= 0):
@@ -44,11 +47,11 @@ func try_move(direction: Vector2i) -> bool:
 
 func take_damage(dmg: int):
 	_health -= dmg
+	create_tween().tween_property(sprite, "modulate:a", 1.0, 0.2).from(0.2)
+	health_container.take_damage(dmg)
 	if _health <= 0:
-		if is_player:
-			# Damns you lost
-			print("LOST!!!")
-		else:
+		died.emit(self)
+		if not is_player:
 			queue_free()
 	
 func try_attack(dir: Vector2i, length: int = 1) -> bool:
@@ -81,6 +84,7 @@ func snap_pos(newpos: Vector2) -> Vector2:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	add_to_group("Actor")
 	snap_pos(position)
 	_health = max_health
 	_raycast = RayCast2D.new()
@@ -134,3 +138,29 @@ func selected_target(target) -> void:
 		ability_in_use = null
 		ability.use(self, target)
 		ability_used.emit(ability, target)
+
+func _get_all_actors():
+	var actors: Array[Actor] = []
+	for node in get_tree().get_nodes_in_group("Actor"):
+		if node is Actor:
+			actors.append(node)
+	return actors
+
+func ai_get_viable_ability_and_target() -> Array[ViableAbility]:
+	var options: Array[ViableAbility] = []
+	var actors = _get_all_actors()
+	for a in abilities:
+		if a.self_use():
+			options.append(ViableAbility.new(a,self))
+		
+		var viable_targets = []
+		if a.target_type == Ability.TargetType.ENEMY:
+			for actor in actors:
+				if actor.is_player != self.is_player:
+					viable_targets.append(actor)
+		var cells = Game.cells_for(a, self)
+		for c in cells:
+			for vt in viable_targets:
+				if Vector2i(vt.position / Actor.TILE_SIZE) == c:
+					options.append(ViableAbility.new(a,vt))
+	return options

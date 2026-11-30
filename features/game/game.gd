@@ -13,6 +13,9 @@ const ACTOR = preload("uid://dsnrnk7yb71ik")
 @onready var enemy_controller: EnemyController = $EnemyController
 @onready var ability_bar: AbilityBar = $CanvasLayer/HBoxContainer
 @onready var highlighter: TileHighligther = $TileHighlighter
+@onready var death_Screen: CanvasLayer = $DeathScreen
+
+static var instance: Game
 
 var _current_player: Actor
 
@@ -25,9 +28,16 @@ var _shift := Shift.new()
 
 var _valid_cells: Array[Vector2i] = []
 
+static var level = 1
+
 func _ready() -> void:
+	instance = self
 	_spawn_player()
 	_spawn_enemies()
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
 
 func _physics_process(delta: float) -> void:
 	if _cooldown:
@@ -79,7 +89,7 @@ func _spawn_player() -> void:
 
 func _spawn_enemies() -> void:
 	for i in tilelayer.rooms.size():
-		for j in range(i + 1):
+		for j in range(i + 1 + level):
 			var spawn_point = tilelayer.return_spawn_point_in_room(i)
 			_spawn_actor(enemy_scenes.pick_random(), spawn_point)
 
@@ -99,18 +109,24 @@ func _possess(actor: Actor) -> void:
 	if _current_player:
 		_current_player.ability_used.disconnect(_on_ability_used)
 		_current_player.ability_selected.disconnect(_on_ability_selected)
+		_current_player.died.disconnect(_on_player_died)
 		_current_player.is_player = false
 		_current_player.ability_in_use = null
 	_current_player = actor
 	actor.is_player = true
 	actor.ability_used.connect(_on_ability_used)
 	actor.ability_selected.connect(_on_ability_selected)
+	actor.died.connect(_on_player_died)
 	camera_2d.target = actor
 	print("Adding abilities : actor stuff and shift")
 	ability_bar.bind(actor, [_shift])
 
+func _on_player_died(a: Actor) -> void:
+	get_tree().paused = true
+	death_Screen.show_death()
+
 func _on_ability_selected(ability: Ability) -> void:
-	_valid_cells = _cells_for(ability, _current_player)
+	_valid_cells = cells_for(ability, _current_player)
 	highlighter.show_cells(_valid_cells)
 	
 func _on_ability_used(ability: Ability, target) -> void:
@@ -118,11 +134,11 @@ func _on_ability_used(ability: Ability, target) -> void:
 		_possess(target)
 		target.actions_left = 0
 	_start_cooldown()
-	
+	highlighter.clear()
 	_start_enemy_turn()
 	
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-func _cells_for(ability: Ability, user: Actor) -> Array[Vector2i]:
+static func cells_for(ability: Ability, user: Actor) -> Array[Vector2i]:
 	var origin = Vector2i(user.position / Actor.TILE_SIZE)
 	if ability.target_type == Ability.TargetType.SELF:
 		return [origin]
@@ -130,13 +146,14 @@ func _cells_for(ability: Ability, user: Actor) -> Array[Vector2i]:
 	for d in DIRS:
 		for r in range(1, ability.range + 1):
 			var c = origin + d*r
-			if !_is_floor(c):
+			if !is_floor(c):
 				break
 			cells.append(c)
 	return cells
 
-func _is_floor(c: Vector2i) -> bool:
-	return tilelayer.astar.is_in_boundsv(c) and !tilelayer.astar.is_point_solid(c)
+static func is_floor(c: Vector2i) -> bool:
+	var astar = instance.tilelayer.astar
+	return astar.is_in_boundsv(c) and !astar.is_point_solid(c)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
@@ -159,10 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _actor_at(c: Vector2i) -> Actor:
 	for child in actor_layer.get_children():
-		print("Cell : ", c)
-		print("Actor cell : ",Vector2i(child.position / Actor.TILE_SIZE))
 		if child is Actor and Vector2i(child.position / Actor.TILE_SIZE) == c:
-			print("Clicked ", child)
 			return child
 	return null
 

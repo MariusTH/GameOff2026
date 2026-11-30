@@ -2,9 +2,16 @@
 
 [ext_resource type="PackedScene" uid="uid://dsnrnk7yb71ik" path="res://features/actor/actor.tscn" id="1_3n25l"]
 [ext_resource type="Script" uid="uid://0df7qkgbhbnf" path="res://features/actor/variations/cyclop.gd" id="2_7vuje"]
+[ext_resource type="Script" uid="uid://b1y705glqoaq2" path="res://features/abilities/ability.gd" id="3_isvo7"]
+[ext_resource type="Script" uid="uid://bl682xmwok6y4" path="res://features/abilities/hit.gd" id="4_1wfq2"]
+
+[sub_resource type="Resource" id="Resource_ts1em"]
+script = ExtResource("4_1wfq2")
+metadata/_custom_type_script = "uid://bl682xmwok6y4"
 
 [node name="Actor" unique_id=563928789 instance=ExtResource("1_3n25l")]
 script = ExtResource("2_7vuje")
+abilities = Array[ExtResource("3_isvo7")]([SubResource("Resource_ts1em")])
 
 [node name="Sprite2D" parent="." index="0" unique_id=1911116989]
 frame = 109

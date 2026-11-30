@@ -15,8 +15,9 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="GameOff2026"
-run/main_scene="uid://bm030cxgjmooy"
+run/main_scene="uid://gys5as4yiv4d"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/image="uid://dk7j0p837ha30"
 config/icon="res://icon.svg"
 
 [display]

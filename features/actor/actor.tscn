@@ -1,13 +1,23 @@
 [gd_scene format=3 uid="uid://dsnrnk7yb71ik"]
 
 [ext_resource type="Script" uid="uid://d2avqch4rwjxp" path="res://features/actor/actor.gd" id="1_je5ca"]
+[ext_resource type="Script" uid="uid://b1y705glqoaq2" path="res://features/abilities/ability.gd" id="2_qweel"]
 [ext_resource type="Texture2D" uid="uid://cm1ry72lcxn2s" path="res://assets/kenney_tiny-dungeon/Tilemap/tilemap_packed.png" id="2_ynt2l"]
+[ext_resource type="Script" uid="uid://bl682xmwok6y4" path="res://features/abilities/hit.gd" id="3_bca8o"]
+[ext_resource type="Script" uid="uid://dtgnktgqc23dx" path="res://features/actor/h_box_container.gd" id="3_ibltc"]
+[ext_resource type="Texture2D" uid="uid://djq2ibqvx5iy2" path="res://assets/images/heart.png" id="4_ts1em"]
+[ext_resource type="Texture2D" uid="uid://ckgdfheyvk34g" path="res://assets/images/empty_heart.png" id="5_5c7fe"]
+
+[sub_resource type="Resource" id="Resource_34wb0"]
+script = ExtResource("3_bca8o")
+metadata/_custom_type_script = "uid://bl682xmwok6y4"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1qa5v"]
 size = Vector2(16, 16)
 
 [node name="Actor" type="Node2D" unique_id=563928789]
 script = ExtResource("1_je5ca")
+abilities = Array[ExtResource("2_qweel")]([SubResource("Resource_34wb0")])
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1911116989]
 position = Vector2(8, 8)
@@ -22,3 +32,11 @@ collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1216342848]
 shape = SubResource("RectangleShape2D_1qa5v")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=747376267]
+offset_left = -2.0
+offset_top = -5.0
+offset_right = 18.0
+script = ExtResource("3_ibltc")
+full = ExtResource("4_ts1em")
+empty = ExtResource("5_5c7fe")

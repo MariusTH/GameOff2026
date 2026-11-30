@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://blcs11ji5y58e"]
+
+[ext_resource type="Script" uid="uid://dmy8fqfrdnt1b" path="res://features/main/death_screen.gd" id="1_ikb6d"]
+[ext_resource type="Texture2D" uid="uid://dk7j0p837ha30" path="res://assets/images/shiftcrawlerlogo.png" id="2_j4in7"]
+
+[node name="DeathScreen" type="CanvasLayer" unique_id=1161990439]
+script = ExtResource("1_ikb6d")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=2082811902]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.848627, 0.23307097, 0.22153729, 0.49803922)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ColorRect" unique_id=248531809]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -136.0
+offset_top = -69.0
+offset_right = 136.0
+offset_bottom = 111.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect/VBoxContainer" unique_id=1598523956]
+layout_mode = 2
+texture = ExtResource("2_j4in7")
+
+[node name="Label" type="Label" parent="ColorRect/VBoxContainer" unique_id=1525087355]
+layout_mode = 2
+text = "YOU DIED!"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="ColorRect/VBoxContainer" unique_id=1574565280]
+layout_mode = 2
+text = "Restart"
+
+[node name="GoToMenu" type="Button" parent="ColorRect/VBoxContainer" unique_id=327005713]
+layout_mode = 2
+text = "Go To Menu"
