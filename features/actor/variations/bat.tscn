@@ -4,14 +4,19 @@
 [ext_resource type="Script" uid="uid://dneiibo7sbxm8" path="res://features/actor/variations/bat.gd" id="2_100i0"]
 [ext_resource type="Script" uid="uid://b1y705glqoaq2" path="res://features/abilities/ability.gd" id="3_ii16d"]
 [ext_resource type="Script" uid="uid://bl682xmwok6y4" path="res://features/abilities/hit.gd" id="4_e7ikl"]
+[ext_resource type="Script" uid="uid://c0s7sctcox78p" path="res://features/abilities/long_hit.gd" id="5_e7ikl"]
 
 [sub_resource type="Resource" id="Resource_100i0"]
 script = ExtResource("4_e7ikl")
 metadata/_custom_type_script = "uid://bl682xmwok6y4"
 
+[sub_resource type="Resource" id="Resource_ii16d"]
+script = ExtResource("5_e7ikl")
+metadata/_custom_type_script = "uid://c0s7sctcox78p"
+
 [node name="Actor" unique_id=563928789 instance=ExtResource("1_5truk")]
 script = ExtResource("2_100i0")
-abilities = Array[ExtResource("3_ii16d")]([SubResource("Resource_100i0")])
+abilities = Array[ExtResource("3_ii16d")]([SubResource("Resource_100i0"), SubResource("Resource_ii16d")])
 
 [node name="Sprite2D" parent="." index="0" unique_id=1911116989]
 frame = 120
